@@ -2,5 +2,7 @@
 *.pyc
 __pycache__/
 *.log
+*.idsig
 scratch/
 efs_backup/
+app/build/

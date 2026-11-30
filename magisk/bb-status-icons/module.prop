@@ -1,0 +1,6 @@
+id=bb-status-icons
+name=BlackBerry Classic Status Icons & VoLTE
+version=2.0
+versionCode=200
+author=ikimi615
+description=为 BlackBerry Key2 (LineageOS 22 / Android 15) 复现经典黑莓四点 + [VoLTE] 状态栏徽标与黑莓 VPN 图标，内置适配 Android 15 的 /system/bin/check_volte 诊断脚本。

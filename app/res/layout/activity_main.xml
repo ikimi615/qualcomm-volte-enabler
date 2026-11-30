@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D0F13"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <!-- Top Brushed Titanium Header Bar -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="#15181F"
+        android:paddingHorizontal="16dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentStart="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_bb_gold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="porsche"
+                android:letterSpacing="0.08"
+                android:text="KEY2 VoLTE 助手"
+                android:textColor="#D8B568"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:fontFamily="porsche"
+            android:letterSpacing="0.10"
+            android:text="A15 · MULTI-SIM"
+            android:textColor="#8D93A0"
+            android:textSize="11sp" />
+    </RelativeLayout>
+
+    <!-- Thin Champagne Gold Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1.2dp"
+        android:background="#B8934A" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <!-- Primary Status Hero Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_gold"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_volte_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_warn"
+                        android:fontFamily="porsche"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="正在检测..."
+                        android:textColor="#F5B041"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_sim_summary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:gravity="end"
+                        android:singleLine="true"
+                        android:text="卡槽 1: 读取中..."
+                        android:textColor="#E2E5EC"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_network_detail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="等待 Root 权限校验与基带状态读取..."
+                    android:textColor="#9AA1AF"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- 5 Diagnostic Checkpoints Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:id="@+id/row_ims"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="• IMS 语音能力: --"
+                    android:textColor="#D0D5DF"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/row_pdn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="• IMS 专网与 VoPS: --"
+                    android:textColor="#D0D5DF"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/row_cc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="• CarrierConfig 策略: --"
+                    android:textColor="#D0D5DF"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/row_apn_mbn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="• ims APN 与基带 MBN: --"
+                    android:textColor="#D0D5DF"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/row_badge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="• 状态栏 4点+[VoLTE] 徽标: --"
+                    android:textColor="#D0D5DF"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <!-- Primary CTA Button -->
+            <Button
+                android:id="@+id/btn_repair"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_btn_primary"
+                android:stateListAnimator="@null"
+                android:text="一键检测并自动修复 VoLTE"
+                android:textAllCaps="false"
+                android:textColor="#101216"
+                android:textSize="14.5sp"
+                android:textStyle="bold" />
+
+            <!-- Secondary Control Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_refresh"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:stateListAnimator="@null"
+                    android:text="刷新状态"
+                    android:textAllCaps="false"
+                    android:textColor="#D8B568"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btn_restart_modem"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:stateListAnimator="@null"
+                    android:text="重连基带 (免重启)"
+                    android:textAllCaps="false"
+                    android:textColor="#D8DCE6"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_restore_badge"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_btn_secondary"
+                android:stateListAnimator="@null"
+                android:text="恢复状态栏 黑莓四点 + [VoLTE] 徽标"
+                android:textAllCaps="false"
+                android:textColor="#C4C9D4"
+                android:textSize="12.5sp" />
+
+            <Button
+                android:id="@+id/btn_open_magisk"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_btn_secondary"
+                android:stateListAnimator="@null"
+                android:text="打开 Magisk 管理器检查版本与 Root 授权"
+                android:textAllCaps="false"
+                android:textColor="#E67E22"
+                android:textSize="12.5sp"
+                android:visibility="gone" />
+
+            <!-- Execution Log Terminal -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="porsche"
+                android:letterSpacing="0.08"
+                android:text="TELEMETRY LOG"
+                android:textColor="#8D93A0"
+                android:textSize="10.5sp" />
+
+            <TextView
+                android:id="@+id/tv_log"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_terminal"
+                android:fontFamily="monospace"
+                android:lineSpacingExtra="2dp"
+                android:minHeight="140dp"
+                android:padding="10dp"
+                android:text="等待初始化..."
+                android:textColor="#9FE3B4"
+                android:textIsSelectable="true"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
