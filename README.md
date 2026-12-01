@@ -17,11 +17,11 @@
 
 Battle-tested on **BlackBerry Key2 (`athena`, SDM660)** running **LineageOS 22.2 (Android 15)** across **China Unicom, China Telecom, China Mobile, and 3HK** SIM cards.
 
-### ✨ What's New (v2.0 / Android 15 + Multi-SIM Release)
-1. **On-Device Android App ([KEY2-VoLTE-Enabler.apk](KEY2-VoLTE-Enabler.apk) v1.1)**:
+### ✨ What's New (v2.1 / APK v1.2 · Android 15 + Multi-SIM Release)
+1. **On-Device Android App ([KEY2-VoLTE-Enabler.apk](KEY2-VoLTE-Enabler.apk) v1.2)**:
    - One-tap **Check & Auto-Repair VoLTE** directly on the phone after swapping any SIM card — no PC needed after initial hardware EFS activation.
-   - Dynamically identifies Slot 1 carrier (`MCC/MNC`, `subId`, `ICCID`), unlocks `iccid_0`, automatically maps China Unicom / China Telecom `openmkt` MBN profiles to VoLTE-enabled MBNs (`.bak` backup preserved), applies Android 15 `cmd phone cc` + `org.codeaurora.ims` overrides, injects an `IPV4V6` `ims` APN if missing, and triggers soft modem reload (`cmd phone restart-modem`).
-   - Includes **Open Magisk Manager** diagnostics with Android 15 `<queries>` package visibility + fallback `Intent` + `Toast` alerts when `su` is denied or Magisk App / `magiskd` daemon versions mismatch.
+   - Dynamically identifies Slot 1 carrier (`MCC/MNC`, `subId`, `ICCID`), unlocks and clears stale `/data/vendor/radio/iccid_0` cache whenever carrier MBN is patched or IMS remains unregistered (fixing CMCC → China Unicom/Telecom swaps stuck on old MBN / `3G HSPA`), automatically maps China Unicom / China Telecom `openmkt` MBN profiles to VoLTE-enabled MBNs (`.bak` backup preserved), applies Android 15 `cmd phone cc` + `org.codeaurora.ims` overrides, injects an `IPV4V6` `ims` APN if missing, and polls LTE/IMS attach up to 16s after soft modem reload (`cmd phone restart-modem`).
+   - Built-in **non-LTE (`HSPA/UMTS/GSM`)** status warning + reboot reminder after MBN changes, multi-path `su` probing, Android 15 `<queries>` support for **Magisk / KernelSU / KernelSU Next / APatch**, and clear diagnostics when `su` is missing (`error=2`) or `magiskd` daemon versions mismatch.
    - Standalone Gradle-free source & build script in [`app/`](app/) (`bash app/build_apk.sh`).
 2. **Android 15 Verification Scripts**:
    - Updated [`scripts/verify_volte_status.sh`](scripts/verify_volte_status.sh) and on-device [`scripts/check_volte_device.sh`](scripts/check_volte_device.sh) (`/system/bin/check_volte`) to query `TelephonyDebugService` (`ImsPhone`, `mImsRegistered`, `mMmTelCapabilities`), `mVopsSupport`, `CarrierConfig`, and status bar badge state on Android 15 (with fallback to legacy `telephony.registry`).
@@ -67,14 +67,15 @@ bash app/build_apk.sh
 ### 📌 项目简介
 **Qualcomm VoLTE Enabler** 是一个面向高通骁龙平台（基于 **BlackBerry Key2 / `athena` / 骁龙 660** + **LineageOS 22.2 Android 15** 实机深度打磨）的免 QPST 开源工具集，现已演进为包含 **电脑端基带激活脚本 + 手机端一键多卡修复 APK + Android 15 检测脚本 + 黑莓 `[VoLTE]` 状态栏徽标模块** 的完整方案，支持**中国联通、中国电信、中国移动、香港 3HK 等多运营商 SIM 卡热切换**。
 
-### ✨ 本次重大更新（v2.0 · Android 15 & 全自动多卡适配版）
+### ✨ 本次重大更新（v2.1 / APK v1.2 · Android 15 & 全自动多卡适配版）
 
-#### 1. 全新手机端「KEY2 VoLTE 助手」APK（[KEY2-VoLTE-Enabler.apk](KEY2-VoLTE-Enabler.apk) v1.1）
+#### 1. 全新手机端「KEY2 VoLTE 助手」APK（[KEY2-VoLTE-Enabler.apk](KEY2-VoLTE-Enabler.apk) v1.2）
 无需每次换卡都连电脑！在底包硬件 EFS 已打开 `IMS_enable = 0x01` 后，无论换入**联通、电信、移动还是境外卡**，插在卡槽 1 打开 App 点一下**「一键检测并自动修复 VoLTE」**即可自动完成全套适配：
-* **多卡 MBN 智能自愈**：检测联通（`46001/06/09`）或电信（`46003/11`）时，自动检查并将 `openmkt/mcfg_sw.mbn` 替换为官方 VoLTE MBN（自动保留 `.bak` 原版备份）；移动与 3HK 使用标准配置并自动解锁 `iccid_0`。
+* **多卡 MBN 智能自愈与 `iccid_0` 缓存清理（v1.2 新增）**：检测联通（`46001/06/09`）或电信（`46003/11`）时，自动检查并将 `openmkt/mcfg_sw.mbn` 替换为官方 VoLTE MBN（自动保留 `.bak` 原版备份）；当替换新 MBN 或跨运营商换卡后 IMS 暂未就绪时，自动清除 `/data/vendor/radio/iccid_0` 缓存并提示**重启手机一次**，解决先插移动再换联通/电信时 `qcrild` 沿用旧缓存导致停留在 3G `HSPA` 的问题。
+* **智能 LTE 轮询与 3G/非 4G 告警（v1.2 新增）**：`restart-modem` 后改为最多轮询等待 16 秒直至附着 LTE 与 IMS 就绪；若手机仍停留在 `HSPA`/`UMTS`/`GSM`，界面直接醒目标注「未驻留 4G」并给出首选网络/飞行模式/重启排查指引。
 * **Android 15 实时策略下发**：通过 `cmd phone ims set-ims-service` 强制绑定 `org.codeaurora.ims`，使用 `cmd phone cc set-value` 实时下发 `carrier_volte_available_bool`、`enhanced_4g_lte_on_by_default_bool`、`imsvoice.carrier_volte_roaming_available_bool` 等策略并同步回写当前 ICCID 的磁盘 `carrierconfig-*.xml` 缓存。
-* **自动补全 `ims` 接入点**：若当前运营商缺少已启用的 `ims` APN，自动注入 `IPV4V6` `ims` APN 并打开卡槽 1 VoLTE 开关，必要时调用 `cmd phone restart-modem` 免重启软重连基带。
-* **Android 15 包可见性与 Magisk 联动修复（v1.1）**：在 `AndroidManifest.xml` 中加入 `<queries><package android:name="com.topjohnwu.magisk" /></queries>` 与显式 `MainActivity` 兜底跳转 + `Toast` 报错提示，解决 Android 15 上点击「打开 Magisk 管理器检查版本与 Root 授权」无响应的问题，并在 `su` 请求超时时提示检查 Magisk App 与内核 `magiskd` 版本是否一致。
+* **自动补全 `ims` 接入点**：若当前运营商缺少已启用的 `ims` APN，自动注入 `IPV4V6` `ims` APN 并打开卡槽 1 VoLTE 开关。
+* **多路径 `su` 探测与全 Root 管理器适配（v1.2 升级）**：在 `AndroidManifest.xml` 中声明 **Magisk / KernelSU / KernelSU Next / APatch** 的 `<queries>` 包可见性并支持一键跳转对应管理器；遇到 `error=2 (No such file or directory)` 时直接展示「未刷入 Root / KernelSU·APatch 隐藏 `su` / Magisk 排除列表与 SuList」分步中文排查指引。
 * **完整源码可复现构建**：纯原生 Java + Shell 引擎（零第三方闭源依赖），源码位于 [`app/`](app/)，可直接执行 `bash app/build_apk.sh` 编译签名。
 
 #### 2. 适配 Android 15 的 VoLTE 检测脚本
@@ -91,7 +92,7 @@ bash app/build_apk.sh
 ### 📦 目录结构
 ```text
 qualcomm-volte-enabler/
-├── KEY2-VoLTE-Enabler.apk            # 手机端一键检测与多卡 VoLTE 自动修复 App (v1.1, A15)
+├── KEY2-VoLTE-Enabler.apk            # 手机端一键检测与多卡 VoLTE 自动修复 App (v1.2, A15)
 ├── app/                              # APK 完整独立源码与免 Gradle 编译脚本
 │   ├── build_apk.sh                  # macOS/Linux 一键编译打包脚本
 │   ├── AndroidManifest.xml           # 含 Android 15 Magisk <queries> 声明

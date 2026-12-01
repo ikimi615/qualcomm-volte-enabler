@@ -228,6 +228,34 @@ patch_xml_file() {
     restorecon "$xml" 2>/dev/null || chcon u:object_r:radio_data_file:s0 "$xml" 2>/dev/null || true
 }
 
+is_lte_net_type() {
+    case "$1" in
+        *LTE*|*NR*|*IWLAN*) echo "1" ;;
+        *) echo "0" ;;
+    esac
+}
+
+wait_for_lte_and_ims() {
+    max_sec="${1:-14}"
+    elapsed=0
+    while [ "$elapsed" -lt "$max_sec" ]; do
+        sleep 2
+        elapsed=$((elapsed + 2))
+        cur_tel=$(query_tel_slot0)
+        cur_reg=$(printf '%s\n' "$cur_tel" | sed -n 's/^REG=//p')
+        cur_caps=$(printf '%s\n' "$cur_tel" | sed -n 's/^CAPS=//p')
+        if [ "$cur_reg" = "true" ] && echo "$cur_caps" | grep -q "Voice: true"; then
+            log_msg "      已于 ${elapsed}s 内注册 IMS VoLTE 并就绪语音能力"
+            return 0
+        fi
+    done
+    cur_net=$(getprop gsm.network.type | cut -d',' -f1)
+    log_msg "      已轮询等待 ${max_sec}s（当前驻留制式: ${cur_net:-Unknown}）"
+    return 1
+}
+
+NEEDS_REBOOT="0"
+
 emit_status() {
     slot0_sim=$(getprop gsm.sim.state | cut -d',' -f1)
     slot1_sim=$(getprop gsm.sim.state | cut -d',' -f2)
@@ -235,6 +263,7 @@ emit_status() {
     mccmnc=$(get_slot0_mccmnc)
     net_op=$(getprop gsm.operator.alpha | cut -d',' -f1)
     net_type=$(getprop gsm.network.type | cut -d',' -f1)
+    is_lte=$(is_lte_net_type "$net_type")
     roam=$(getprop gsm.operator.isroaming | cut -d',' -f1)
     subid=$(get_slot0_subid)
     iccid=$(get_slot0_iccid)
@@ -282,6 +311,8 @@ emit_status() {
     echo "KV:SUB_ID=${subid:--1}"
     echo "KV:NET_OP=${net_op:-无}"
     echo "KV:NET_TYPE=${net_type:-Unknown}"
+    echo "KV:IS_LTE=${is_lte:-0}"
+    echo "KV:NEEDS_REBOOT=${NEEDS_REBOOT:-0}"
     echo "KV:ROAMING=${roam:-false}"
     echo "KV:IMS_REG=${ims_reg:-false}"
     echo "KV:IMS_VOICE=$voice_ok"
@@ -398,6 +429,13 @@ do_repair() {
             ;;
     esac
 
+    if [ "$mbn_swapped" = "1" ]; then
+        chattr -i /data/vendor/radio/iccid_0 2>/dev/null || true
+        rm -f /data/vendor/radio/iccid_0 2>/dev/null || true
+        NEEDS_REBOOT="1"
+        log_msg "      已清除旧 iccid_0 缓存（重启手机一次可确保 qcrild 将新 MBN 刷入基带）"
+    fi
+
     # 5. Live Android 15 CarrierConfig override + ImsService binding + on-disk cache patch
     if [ -n "$subid" ] && [ "$subid" -gt 0 ] 2>/dev/null; then
         cmd phone ims set-ims-service -s 0 -c org.codeaurora.ims >/dev/null 2>&1 || true
@@ -450,18 +488,30 @@ do_repair() {
         log_msg "[6/7] 未获取到 MCC/MNC，跳过 APN 检查"
     fi
 
-    # 7. Enable VoLTE toggle + IMS on Slot 0 and refresh
+    # 7. Enable VoLTE toggle + IMS on Slot 0 and wait/poll for LTE & IMS registration
     if [ -n "$subid" ] && [ "$subid" -gt 0 ] 2>/dev/null; then
         content update --uri content://telephony/siminfo --where "_id=${subid}" --bind volte_vt_enabled:i:1 >/dev/null 2>&1 || true
     fi
     cmd phone ims enable -s 0 >/dev/null 2>&1 || true
     if [ "$mbn_swapped" = "1" ]; then
-        log_msg "[7/7] 因本次切换了新运营商 MBN，正在软重启基带加载新配置..."
+        log_msg "[7/7] 已替换运营商 MBN，正在软重启基带并轮询等待切回 4G LTE（最多 16 秒）..."
         cmd phone restart-modem >/dev/null 2>&1 || true
         sleep 4
+        cmd phone ims enable -s 0 >/dev/null 2>&1 || true
+        if ! wait_for_lte_and_ims 12; then
+            NEEDS_REBOOT="1"
+            log_msg "[!] 本次更新了基带 MBN 并清除了 iccid_0 缓存，请【重启手机一次】以加载新 MBN。"
+        fi
     else
-        log_msg "[7/7] 已唤醒卡槽 1 IMS 服务，等待协议栈就绪..."
-        sleep 2
+        log_msg "[7/7] 已唤醒卡槽 1 IMS 服务，正在轮询等待协议栈就绪..."
+        if ! wait_for_lte_and_ims 8; then
+            # If IMS is still not registered (e.g. swapped carrier SIM where iccid_0 cached an old MBN),
+            # clear iccid_0 so a single reboot forces qcrild to cleanly re-provision the active SIM's MBN.
+            chattr -i /data/vendor/radio/iccid_0 2>/dev/null || true
+            rm -f /data/vendor/radio/iccid_0 2>/dev/null || true
+            NEEDS_REBOOT="1"
+            log_msg "[!] 修复后 IMS 暂未就绪，已清理 /data/vendor/radio/iccid_0 缓存；请【重启手机一次】让基带重载当前运营商 MBN。"
+        fi
     fi
 
     emit_status
@@ -472,10 +522,11 @@ do_restart_modem() {
     log_msg ">>> 正在执行免重启软重连基带 (cmd phone restart-modem)..."
     setprop ctl.stop vendor.imsrcsservice 2>/dev/null || true
     cmd phone restart-modem >/dev/null 2>&1 || true
-    sleep 5
+    sleep 4
     cmd phone ims enable -s 0 >/dev/null 2>&1 || true
-    sleep 2
-    log_msg ">>> 基带重连命令已完成，正在刷新状态..."
+    log_msg ">>> 正在轮询等待重新附着 4G LTE 与 IMS 注册（最多 12 秒）..."
+    wait_for_lte_and_ims 12 || true
+    log_msg ">>> 基带重连流程已完成，正在刷新状态..."
     emit_status
 }
 

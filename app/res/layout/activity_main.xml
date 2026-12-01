@@ -242,7 +242,7 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_btn_secondary"
                 android:stateListAnimator="@null"
-                android:text="打开 Magisk 管理器检查版本与 Root 授权"
+                android:text="打开 Root 管理器 (Magisk / KSU / APatch)"
                 android:textAllCaps="false"
                 android:textColor="#E67E22"
                 android:textSize="12.5sp"

@@ -35,14 +35,14 @@ This skill provides an end-to-end, reproducible workflow to enable and maintain 
    Or step-by-step via `qcom-efsd` + `scripts/diag_efs_inspect.py` + `scripts/enable_volte_efs.py`, then reboot (`adb reboot`).
 
 ### Step 2: Android 15 Multi-SIM & Framework Repair (On-Device APK or Root Shell)
-Install [KEY2-VoLTE-Enabler.apk](./KEY2-VoLTE-Enabler.apk) (`com.blackberry.key2.volteenabler`, v1.1) on the device:
-- When inserting any new SIM card, launch **KEY2 VoLTE 助手**, grant Root access in Magisk (ensure Magisk App and `magiskd` daemon versions match if `su` times out), and tap **"一键检测并自动修复 VoLTE"**.
+Install [KEY2-VoLTE-Enabler.apk](./KEY2-VoLTE-Enabler.apk) (`com.blackberry.key2.volteenabler`, v1.2) on the device:
+- When inserting any new SIM card, launch **KEY2 VoLTE 助手**, grant Root access in Magisk / KernelSU / APatch (note: KernelSU & APatch hide `su` until manually allowed, causing `error=2`), and tap **"一键检测并自动修复 VoLTE"**.
 - Under the hood (`app/res/raw/volte_engine.sh`):
   1. Unlocks `/data/vendor/radio/iccid_0` (`chattr -i`) so `qcrild` can re-match new SIMs cleanly (do **not** lock `iccid_0` immutable on multi-SIM setups).
   2. Sets persistent `persist.dbg.*` and `persist.vendor.radio.*` (`sw_mbn_volte=1`, `sw_mbn_openmkt=1`, `voice_on_lte=1`, `calls.on.ims=1`).
-  3. Checks Slot 1 MCC/MNC and hot-patches `openmkt/mcfg_sw.mbn` -> VoLTE MBN (`.bak` backup preserved) for China Unicom (`46001/06/09`) and China Telecom (`46003/11/45502/45507`).
+  3. Checks Slot 1 MCC/MNC and hot-patches `openmkt/mcfg_sw.mbn` -> VoLTE MBN (`.bak` backup preserved) for China Unicom (`46001/06/09`) and China Telecom (`46003/11/45502/45507`), automatically clearing `/data/vendor/radio/iccid_0` so `qcrild` reloads the updated MBN into modem EFS on reboot.
   4. Executes Android 15 live overrides (`cmd phone ims set-ims-service -s 0 -c/-d org.codeaurora.ims` and `cmd phone cc set-value -s 0 -p ...`) plus syncs matching `/data/user_de/0/com.android.phone/files/carrierconfig-*-${iccid}-*.xml`.
-  5. Inserts an active `IPV4V6` `ims` APN for the active `numeric` MCC/MNC if absent, enables `volte_vt_enabled`, calls `cmd phone ims enable -s 0`, and optionally soft-restarts modem (`cmd phone restart-modem`).
+  5. Inserts an active `IPV4V6` `ims` APN for the active `numeric` MCC/MNC if absent, enables `volte_vt_enabled`, calls `cmd phone ims enable -s 0`, polls LTE/IMS attach up to 16s, and prompts a single reboot whenever MBN was patched or IMS remains unregistered after swapping carriers (e.g. CMCC -> China Unicom stuck on 3G `HSPA`).
 
 ### Step 3: Boot Persistence & Crash Loop Guard (Magisk Hooks)
 Install:
